@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LLM Prompt 成本与 Token 估算器 | Prompt Cost Estimator</title>
+<meta name="description" content="免费纯前端大模型 Token 与 API 费用计算器，支持 GPT-4o、Claude 3.5、Gemini 2.5、DeepSeek 实时人民币/美元对比。">
+<style>
+body{font-family:system-ui,-apple-system,sans-serif;max-width:860px;margin:0 auto;padding:20px;background:#0f172a;color:#e2e8f0;line-height:1.6}
+.card{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:20px;margin-bottom:16px}
+h1{color:#38bdf8;margin-top:0}textarea,input,select{width:100%;box-sizing:border-box;padding:10px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#f8fafc;margin:6px 0 12px}
+table{width:100%;border-collapse:collapse;margin-top:10px}th,td{border-bottom:1px solid #334155;padding:8px;text-align:left}th{color:#94a3b8}
+.badge{display:inline-block;background:#0284c7;color:#fff;padding:4px 10px;border-radius:999px;font-size:12px}
+a{color:#38bdf8}
+</style>
+</head>
+<body>
+<div class="card">
+  <span class="badge">100% 本地计算 · 零数据上传</span>
+  <h1>LLM Prompt 成本与 Token 估算器</h1>
+  <p>粘贴你的 Prompt 文本，实时估算中英文 Token 数量，并横向对比主流大模型 API 调用成本（USD / CNY）。</p>
+  <label>Prompt 输入文本：</label>
+  <textarea id="prompt" rows="5" placeholder="在此粘贴系统提示词或用户输入...">请帮我把以下销售流水清洗成标准财务报表，并输出 JSON。</textarea>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">
+    <div><label>预计输出 Tokens</label><input id="outTok" type="number" value="800" min="0"></div>
+    <div><label>每日调用次数</label><input id="calls" type="number" value="100" min="1"></div>
+    <div><label>美元汇率 (CNY)</label><input id="fx" type="number" value="7.25" step="0.01"></div>
+  </div>
+  <div id="stats" style="font-weight:bold;color:#38bdf8;margin:8px 0"></div>
+  <table>
+    <thead><tr><th>模型</th><th>单次 USD</th><th>单次 CNY</th><th>日均 CNY</th><th>月均 CNY</th></tr></thead>
+    <tbody id="tbody"></tbody>
+  </table>
+</div>
+<div class="card">
+  <strong>更多效率工具 & 自动化套件：</strong>
+  <a href="https://misaka-mis.github.io/">工具导航首页</a> ·
+  <a href="https://afdian.com/a/dismuse" target="_blank">支持作者 / 定制自动化脚本 (爱发电)</a>
+</div>
+<script>
+const MODELS=[
+  ["DeepSeek-Chat",0.27,1.10],["DeepSeek-Reasoner",0.55,2.19],
+  ["Gemini-2.5-Flash",0.15,0.60],["Gemini-2.5-Pro",1.25,10.00],
+  ["GPT-4o-mini",0.15,0.60],["GPT-4o",2.50,10.00],["Claude-3.5-Sonnet",3.00,15.00]
+];
+function estTok(s){let cjk=0;for(const ch of s)if(ch>="\u4e00"&&ch<="\u9fff")cjk++;return s?Math.max(1,Math.round(cjk*1.5+(s.length-cjk)/4)):0;}
+function render(){
+  const txt=document.getElementById("prompt").value;
+  const inT=estTok(txt),outT=+document.getElementById("outTok").value||0,calls=+document.getElementById("calls").value||1,fx=+document.getElementById("fx").value||7.25;
+  document.getElementById("stats").textContent=`估算输入 Tokens: ${inT} | 字符数: ${txt.length}`;
+  document.getElementById("tbody").innerHTML=MODELS.map(([n,pi,po])=>{
+    const usd=(inT*pi+outT*po)/1e6,cny=usd*fx;
+    return `<tr><td>${n}</td><td>$${usd.toFixed(5)}</td><td>¥${cny.toFixed(4)}</td><td>¥${(cny*calls).toFixed(2)}</td><td>¥${(cny*calls*30).toFixed(2)}</td></tr>`;
+  }).join("");
+}
+["prompt","outTok","calls","fx"].forEach(id=>document.getElementById(id).addEventListener("input",render));
+render();
+</script>
+</body>
+</html>

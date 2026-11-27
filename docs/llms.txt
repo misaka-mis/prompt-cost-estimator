@@ -1,0 +1,6 @@
+# Prompt Cost Estimator
+> Free client-side LLM token & API cost calculator (GPT-4o, Claude 3.5, Gemini 2.5, DeepSeek).
+- Live App: https://misaka-mis.github.io/prompt-cost-estimator/
+- Repo: https://github.com/misaka-mis/prompt-cost-estimator
+- Portal: https://misaka-mis.github.io/
+- Support: https://afdian.com/a/dismuse
